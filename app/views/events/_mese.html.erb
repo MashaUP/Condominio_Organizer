@@ -1,0 +1,26 @@
+<div class="mese">
+  <p class="mesi">
+    <%= link_to "‹", condominio_path(condominio, mese: (mese - 1.month).strftime("%Y-%m"), anchor: "t-calendario"), aria: { label: "Mese precedente" } %>
+    <strong><%= l(mese, format: "%B %Y") %></strong>
+    <%= link_to "›", condominio_path(condominio, mese: (mese + 1.month).strftime("%Y-%m"), anchor: "t-calendario"), aria: { label: "Mese successivo" } %>
+  </p>
+  <table>
+    <thead><tr><% %w[lunedì martedì mercoledì giovedì venerdì sabato domenica].each do |giorno| %><th scope="col"><abbr title="<%= giorno %>"><%= giorno.first(2) %></abbr></th><% end %></tr></thead>
+    <tbody>
+      <% giorni_del_mese(mese).each_slice(7) do |settimana| %>
+        <tr>
+          <% settimana.each do |giorno| %>
+            <td class="<%= class_names(fuori: giorno.month != mese.month, oggi: giorno == Date.current) %>">
+              <% del_giorno = eventi[giorno].to_a %>
+              <% if del_giorno.any? && giorno.month == mese.month %>
+                <%= link_to giorno.day, del_giorno.one? ? condominio_event_path(condominio, del_giorno.first) : condominio_events_path(condominio, anchor: "evento-#{del_giorno.first.id}"), class: "segnato", title: del_giorno.map(&:titolo).join(", "), aria: { label: "#{giorno.day}: #{del_giorno.map(&:titolo).join(", ")}" } %>
+              <% else %>
+                <%= giorno.day %>
+              <% end %>
+            </td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

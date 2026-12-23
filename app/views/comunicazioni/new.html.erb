@@ -1,0 +1,18 @@
+<% titolo "Scrivi" %>
+<p class="indietro"><%= link_to @condominio.nome, condominio_path(@condominio) %></p>
+<h1><%= @allo_staff ? "Scrivi allo staff del sito" : "Scrivi ai condomini" %></h1>
+<%= form_with model: @comunicazione, url: condominio_comunicazione_path(@condominio, a: params[:a].presence), method: :post, class: "modulo largo" do |f| %>
+  <%= render "shared/errori", oggetto: @comunicazione %>
+  <%= f.label :testo, "Messaggio" %>
+  <%= f.text_area :testo, required: true, maxlength: 5000, rows: 7 %>
+  <% unless @allo_staff %>
+    <fieldset>
+      <legend>Chi lo riceve</legend>
+      <% @condominos.each do |condomino| %>
+        <label class="spunta"><%= check_box_tag "comunicazione[destinatari][]", condomino.id, @comunicazione.destinatari.include?(condomino.id), id: "destinatario-#{condomino.id}" %> <%= condomino.user.uname %></label>
+      <% end %>
+    </fieldset>
+    <p class="aiuto">Parte una sola email e nessuno vede gli indirizzi degli altri. Chi risponde scrive a te.</p>
+  <% end %>
+  <%= f.submit "Manda il messaggio", class: "bottone" %>
+<% end %>

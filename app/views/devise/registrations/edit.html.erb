@@ -1,0 +1,47 @@
+<% titolo "Account" %>
+<h1>Il tuo account</h1>
+<%= form_for resource, as: resource_name, url: registration_path(resource_name), html: { method: :put, class: "modulo" } do |f| %>
+  <%= render "shared/errori", oggetto: resource %>
+  <%= f.label :avatar, "Foto (facoltativa)" %>
+  <div class="con-foto">
+    <%= foto(User.find(current_user.id)) %>
+    <%= f.file_field :avatar, accept: ConImmagine::FORMATI.join(",") %>
+  </div>
+  <% if User.find(current_user.id).avatar.attached? %>
+    <label class="spunta"><%= f.check_box :togli_foto %> Togli la foto di adesso</label>
+  <% end %>
+  <%= f.label :uname, "Nome" %>
+  <%= f.text_field :uname, required: true, maxlength: 40, autocomplete: "name" %>
+  <% if resource.from_oauth? %>
+    <p class="aiuto">Entri con Google come <strong><%= resource.email %></strong>: indirizzo e password si cambiano da lì.</p>
+  <% else %>
+    <%= f.label :email, "Email" %>
+    <%= f.email_field :email, required: true, autocomplete: "username" %>
+    <%= f.label :password, "Password nuova (solo se la vuoi cambiare)" %>
+    <%= f.password_field :password, minlength: @minimum_password_length, maxlength: 72, autocomplete: "new-password" %>
+    <%= f.label :password_confirmation, "Ripeti la password nuova" %>
+    <%= f.password_field :password_confirmation, autocomplete: "new-password" %>
+    <%= f.label :current_password, "Password attuale" %>
+    <%= f.password_field :current_password, autocomplete: "current-password", aria: { describedby: "a-attuale" } %>
+    <p class="aiuto" id="a-attuale">Serve per cambiare email o password.</p>
+  <% end %>
+  <%= f.submit "Salva le modifiche", class: "bottone" %>
+<% end %>
+<% if GoogleApi.attiva? %>
+  <section id="google">
+    <h2>Google</h2>
+    <% if resource.google? %>
+      <p>Collegato. Se amministri un condominio, da qui partono le email dal tuo Gmail, gli eventi sul tuo Google Calendar e la cartella nel tuo Drive.</p>
+      <%= render "shared/google", testo: "Ricollega Google" %>
+      <%= pulsante "Scollega Google", user_google_path, metodo: :delete, conferma: "Le cartelle e gli eventi già creati restano nel tuo account Google. Continuare?" %>
+    <% else %>
+      <p>Se amministri un condominio, collegandolo mandi le email dal tuo Gmail, segni gli eventi su Google Calendar e apri la cartella dei documenti su Drive.</p>
+      <%= render "shared/google", testo: "Collega Google" %>
+    <% end %>
+  </section>
+<% end %>
+<section class="zona-rossa">
+  <h2>Elimina l'account</h2>
+  <p>Spariscono il tuo profilo, i tuoi avvisi e i tuoi commenti. Se sei l'unico amministratore di un condominio il ruolo passa a chi è iscritto da più tempo; se sei l'unico iscritto, il condominio viene eliminato.</p>
+  <%= pulsante "Elimina l'account", registration_path(resource_name), metodo: :delete, classe: "pericolo", conferma: "Eliminare il tuo account? Non si può annullare." %>
+</section>

@@ -1,0 +1,21 @@
+<% titolo "Scrivici" %>
+<h1>Scrivici</h1>
+<% if Posta.pronta? %>
+  <p>Il messaggio arriva allo staff del sito, non all'amministratore del tuo condominio.</p>
+  <%= form_with model: @contact, url: contacts_path, method: :post, class: "modulo largo" do |f| %>
+    <%= render "shared/errori", oggetto: @contact %>
+    <%= f.label :name, "Nome" %>
+    <%= f.text_field :name, required: true, maxlength: 80, autocomplete: "name" %>
+    <%= f.label :email, "Email" %>
+    <%= f.email_field :email, required: true, maxlength: 254, autocomplete: "email" %>
+    <%= f.label :message, "Messaggio" %>
+    <%= f.text_area :message, required: true, maxlength: 5000, rows: 7 %>
+    <div class="nascosto" aria-hidden="true">
+      <%= f.label :nickname, "Lascia vuoto questo campo" %>
+      <%= f.text_field :nickname, tabindex: -1, autocomplete: "off" %>
+    </div>
+    <%= f.submit "Manda il messaggio", class: "bottone" %>
+  <% end %>
+<% else %>
+  <p>Il modulo è spento: chi gestisce il sito non ha configurato la posta.</p>
+<% end %>

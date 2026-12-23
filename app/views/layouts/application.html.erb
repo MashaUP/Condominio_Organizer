@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= [ content_for(:titolo), "CondominioOrganizer" ].compact_blank.join(" – ") %></title>
+    <%= csrf_meta_tags %>
+    <%= favicon_link_tag "icona.svg", type: "image/svg+xml" %>
+    <%= stylesheet_link_tag "application" %>
+    <%= javascript_include_tag "application", defer: true %>
+  </head>
+  <body>
+    <a class="salta" href="#contenuto">Vai al contenuto</a>
+    <header class="testata">
+      <div class="colonna">
+        <%= link_to "CondominioOrganizer", root_path, class: "marchio" %>
+        <nav aria-label="Principale">
+          <% if user_signed_in? %>
+            <% if current_user.is_admin? %>
+              <%= link_to "Pannello", admin_path %>
+              <%= link_to "Condomini", condominios_path %>
+            <% else %>
+              <%= link_to "I miei condomini", condominios_path %>
+              <%= link_to "Trova", enter_path %>
+              <%= link_to requests_path do %>Richieste<% if richieste_da_accettare.positive? %> <span class="numero"><%= richieste_da_accettare %><span class="nascosto"> da accettare</span></span><% end %><% end %>
+            <% end %>
+            <%= link_to "Account", edit_user_registration_path %>
+            <%= button_to "Esci", destroy_user_session_path, method: :delete, class: "voce" %>
+          <% else %>
+            <%= link_to "Accedi", new_user_session_path %>
+            <%= link_to "Iscriviti", new_user_registration_path %>
+          <% end %>
+        </nav>
+      </div>
+    </header>
+    <%= yield :palazzo %>
+    <main id="contenuto" class="colonna">
+      <% if notice.present? %><p class="avviso bene" role="status"><%= notice %></p><% end %>
+      <% if alert.present? %><p class="avviso male" role="alert"><%= alert %></p><% end %>
+      <%= yield %>
+    </main>
+    <footer class="piede">
+      <div class="colonna">
+        <span>Versione <%= Progetto::VERSIONE %></span>
+        <% if user_signed_in? %><%= link_to "Stato e aggiornamenti", stato_path %><% end %>
+        <%= link_to "Scrivici", new_contact_path if Posta.pronta? %>
+        <% Progetto.link.each_value do |voce| %>
+          <%= link_to voce.label, voce.url, rel: "noopener noreferrer", target: "_blank" if voce.attivo %>
+        <% end %>
+      </div>
+    </footer>
+  </body>
+</html>

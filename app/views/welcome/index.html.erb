@@ -1,0 +1,23 @@
+<% content_for :palazzo do %><div class="palazzo alto"><%= facciata(19) %></div><% end %>
+<div class="benvenuto">
+  <h1>Il tuo condominio, in un posto solo</h1>
+  <p class="guida">Gli avvisi in bacheca, le assemblee e i pagamenti sul calendario, i documenti di ciascuno. Entra solo chi abita nel palazzo, con il codice dell'amministratore.</p>
+  <p class="azioni">
+    <%= link_to "Iscriviti", new_user_registration_path, class: "bottone" %>
+    <%= link_to "Accedi", new_user_session_path, class: "bottone leggero" %>
+  </p>
+</div>
+<section class="tre">
+  <div>
+    <h2>Bacheca</h2>
+    <p>Avvisi e commenti che restano, al posto dei fogli in androne.</p>
+  </div>
+  <div>
+    <h2>Calendario</h2>
+    <p>Assemblee e scadenze, con un'email a tutti quando l'amministratore le segna.</p>
+  </div>
+  <div>
+    <h2>Documenti</h2>
+    <p>Una cartella Drive per ogni condomino, che vedono solo lui e l'amministratore.</p>
+  </div>
+</section>

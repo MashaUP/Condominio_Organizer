@@ -1,0 +1,15 @@
+# Nell'immagine entra solo quello che serve: mai .env, dati, prove o documenti.
+*
+!app
+!bin
+!config
+!db
+!lib
+!public
+!config.ru
+!Gemfile
+!Gemfile.lock
+!Rakefile
+!version.json
+!links.json
+public/assets

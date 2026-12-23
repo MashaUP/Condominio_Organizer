@@ -1,0 +1,133 @@
+<% titolo @condominio.nome %>
+<% content_for :palazzo do %>
+  <div class="palazzo">
+    <% if @condominio.avatar.attached? && @condominio.avatar.variable? %>
+      <%= image_tag @condominio.avatar.variant(:striscione), alt: "", class: "striscione" %>
+    <% else %>
+      <%= facciata(@condominos.size) %>
+    <% end %>
+  </div>
+<% end %>
+<div class="intestazione">
+  <div>
+    <h1><%= @condominio.nome %></h1>
+    <p class="sotto"><%= @condominio.indirizzo %>, <%= @condominio.comune %></p>
+  </div>
+  <% if can? :codice, @condominio %>
+    <div class="codice">
+      <p>Codice d'invito <strong id="codice"><%= @condominio.flat_code %></strong> <button type="button" class="collegamento" data-copia="#codice" hidden>Copia</button></p>
+      <%= pulsante "Cambia codice", codice_condominio_path(@condominio), classe: "collegamento", conferma: "Con il codice nuovo quello di adesso smette di funzionare. Continuare?" %>
+    </div>
+  <% end %>
+</div>
+<p class="azioni">
+  <%= link_to "Persone (#{@condominos.size})", condominio_condominos_path(@condominio), class: "bottone leggero" %>
+  <%= link_to "Eventi", condominio_events_path(@condominio), class: "bottone leggero" %>
+  <% if can? :scrivi, @condominio %>
+    <%= link_to "Scrivi a tutti", new_condominio_comunicazione_path(@condominio), class: "bottone leggero" if @condominos.size > 1 && Posta.pronta?(current_user) %>
+    <%= link_to "Scrivi allo staff", new_condominio_comunicazione_path(@condominio, a: "staff"), class: "bottone leggero" if Rails.configuration.x.posta.casella && Posta.pronta?(current_user) %>
+  <% end %>
+  <%= link_to "Modifica", edit_condominio_path(@condominio), class: "bottone leggero" if can? :update, @condominio %>
+</p>
+
+<div class="due">
+  <section aria-labelledby="t-bacheca">
+    <h2 id="t-bacheca">Bacheca</h2>
+    <% if can? :create, @post %>
+      <details class="scrivi" id="scrivi" <%= "open" if @posts.empty? || @post.errors.any? %>>
+        <summary>Scrivi un avviso</summary>
+        <%= form_with model: [ @condominio, @post ], multipart: true, class: "modulo largo" do |f| %>
+          <%= render "shared/errori", oggetto: @post %>
+          <%= f.label :title, "Titolo" %>
+          <%= f.text_field :title, required: true, minlength: 3, maxlength: 80 %>
+          <%= f.label :body, "Testo" %>
+          <%= f.text_area :body, required: true, minlength: 3, maxlength: 5000, rows: 4 %>
+          <% if @condominio.cartella? && @io %>
+            <%= f.label :file, "File per la cartella Drive (facoltativo, al massimo 20 MB)" %>
+            <%= file_field_tag "post[file]", id: "post_file" %>
+            <% if @io.is_condo_admin? && @condominos.size > 1 %>
+              <fieldset>
+                <legend>Chi riceve il file</legend>
+                <% @condominos.without(@io).each do |condomino| %>
+                  <label class="spunta"><%= check_box_tag "post[condomino_ids][]", condomino.id, false, id: "riceve-#{condomino.id}" %> <%= condomino.user.uname %></label>
+                <% end %>
+              </fieldset>
+            <% else %>
+              <p class="aiuto">Lo vedono solo tu e gli amministratori.</p>
+            <% end %>
+          <% end %>
+          <%= f.submit "Pubblica", class: "bottone" %>
+        <% end %>
+      </details>
+    <% end %>
+    <% if @posts.empty? %>
+      <p class="vuoto"><%= params[:prima].present? ? "Non ci sono avvisi più vecchi." : "La bacheca è vuota: il primo avviso può essere il tuo." %></p>
+    <% end %>
+    <% @posts.each do |post| %>
+      <article class="foglio">
+        <header>
+          <%= foto(post.user) %>
+          <div>
+            <h3><%= link_to post.title, post_path(post) %></h3>
+            <p class="sotto"><%= post.user.uname %>, <%= l post.created_at, format: :breve %></p>
+          </div>
+        </header>
+        <%= simple_format h(post.body) %>
+        <footer>
+          <%= link_to post.comments.empty? ? "Commenta" : conta(post.comments.size, "commento", "commenti"), post_path(post) %>
+          <%= pulsante "Elimina", post_path(post), metodo: :delete, classe: "collegamento", conferma: "Eliminare «#{post.title}» e i suoi commenti?" if can? :destroy, post %>
+        </footer>
+      </article>
+    <% end %>
+    <% if params[:prima].present? || @altri_avvisi %>
+      <nav class="azioni" aria-label="Pagine della bacheca">
+        <%= link_to "Avvisi più vecchi", condominio_path(@condominio, prima: @posts.last.id, anchor: "t-bacheca"), class: "bottone leggero" if @altri_avvisi %>
+        <%= link_to "Torna ai più recenti", condominio_path(@condominio, anchor: "t-bacheca"), class: "bottone leggero" if params[:prima].present? %>
+      </nav>
+    <% end %>
+  </section>
+
+  <aside>
+    <section aria-labelledby="t-calendario">
+      <h2 id="t-calendario">Calendario</h2>
+      <%= render "events/mese", condominio: @condominio, mese: @mese, eventi: @eventi %>
+      <% if @prossimi.any? %>
+        <ul class="prossimi">
+          <% @prossimi.each do |evento| %>
+            <li><%= link_to evento.titolo, condominio_event_path(@condominio, evento) %><br><span class="sotto"><%= l evento.start_time, format: :breve %></span></li>
+          <% end %>
+        </ul>
+      <% end %>
+      <p><%= link_to "Segna un evento", new_condominio_event_path(@condominio), class: "bottone leggero" if can? :create, Event.new(condominio: @condominio) %></p>
+    </section>
+    <% if GoogleApi.attiva? %>
+      <section aria-labelledby="t-documenti">
+        <h2 id="t-documenti">Documenti</h2>
+        <% if @condominio.cartella? %>
+          <% cartella = @io&.is_condo_admin? ? @condominio.folder_id : @io&.folder_id %>
+          <% if cartella %>
+            <p><%= link_to @io.is_condo_admin? ? "Apri la cartella del condominio" : "Apri la tua cartella", Cartelle.indirizzo(cartella), rel: "noopener noreferrer", target: "_blank" %></p>
+          <% elsif @io %>
+            <p>La tua cartella nasce al primo file che carichi.</p>
+          <% end %>
+          <% if can?(:cartella, @condominio) && (mancano = @condominio.senza_cartella.count).positive? %>
+            <p><%= mancano == 1 ? "Una persona non ha" : "#{mancano} persone non hanno" %> ancora la sua parte.</p>
+            <%= pulsante "Completa le cartelle", cartella_condominio_path(@condominio), metodo: :post %>
+          <% end %>
+        <% elsif can? :cartella, @condominio %>
+          <p>Crea una cartella nel tuo Google Drive, con una sottocartella privata per ogni condomino.<%= " Con tante persone può servire un minuto." if @condominos.size > 15 %></p>
+          <% if current_user.google? %>
+            <%= pulsante "Crea la cartella Drive", cartella_condominio_path(@condominio), metodo: :post %>
+          <% else %>
+            <p><%= link_to "Collega prima il tuo account Google", edit_user_registration_path(anchor: "google") %>.</p>
+          <% end %>
+        <% else %>
+          <p class="vuoto">L'amministratore non ha ancora creato la cartella Drive.</p>
+        <% end %>
+      </section>
+    <% end %>
+    <% if @io && !@io.is_condo_admin? %>
+      <p><%= pulsante "Esci dal condominio", condominio_condomino_path(@condominio, @io), metodo: :delete, classe: "collegamento", conferma: "Uscire da #{@condominio.nome}? I tuoi avvisi restano in bacheca." %></p>
+    <% end %>
+  </aside>
+</div>

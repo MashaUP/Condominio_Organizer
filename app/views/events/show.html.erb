@@ -1,0 +1,14 @@
+<% titolo @event.titolo %>
+<p class="indietro"><%= link_to "Eventi", condominio_events_path(@condominio) %></p>
+<h1><%= @event.titolo %></h1>
+<dl class="righe">
+  <div><dt>Tipo</dt><dd><%= @event.categoria.capitalize %></dd></div>
+  <div><dt>Quando</dt><dd><%= l @event.start_time, format: :esteso %></dd></div>
+  <div><dt>Dove</dt><dd><%= @event.luogo %></dd></div>
+</dl>
+<% if can? :update, @event %>
+  <p class="azioni">
+    <%= link_to "Modifica", edit_condominio_event_path(@condominio, @event), class: "bottone leggero" %>
+    <%= pulsante "Elimina", condominio_event_path(@condominio, @event), metodo: :delete, classe: "pericolo", conferma: "Eliminare «#{@event.titolo}»?" %>
+  </p>
+<% end %>

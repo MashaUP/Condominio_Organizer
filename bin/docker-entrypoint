@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -e
+
+# Prima di accendere il sito crea il database o lo aggiorna.
+if [[ "$*" == *"bin/rails server"* ]]; then
+  ruby bin/rails db:prepare
+fi
+
+exec "$@"

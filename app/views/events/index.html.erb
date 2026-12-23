@@ -1,0 +1,16 @@
+<% titolo "Eventi" %>
+<p class="indietro"><%= link_to @condominio.nome, condominio_path(@condominio) %></p>
+<h1>Eventi</h1>
+<% if can? :create, Event.new(condominio: @condominio) %>
+  <p><%= link_to "Segna un evento", new_condominio_event_path(@condominio), class: "bottone" %></p>
+<% end %>
+<section>
+  <h2>In arrivo</h2>
+  <% if @futuri.any? %><%= render "events/elenco", eventi: @futuri %><% else %><p class="vuoto">Niente in programma.</p><% end %>
+</section>
+<% if @passati.any? %>
+  <section>
+    <h2>Passati</h2>
+    <%= render "events/elenco", eventi: @passati %>
+  </section>
+<% end %>

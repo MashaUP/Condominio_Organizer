@@ -1,0 +1,23 @@
+<% titolo "Stato e aggiornamenti" %>
+<h1>Stato e aggiornamenti</h1>
+<section>
+  <h2>Versione <%= Progetto::VERSIONE %></h2>
+  <% case @aggiornamento&.stato %>
+  <% when :nuova %>
+    <div class="avviso bene" role="status">
+      <p>È uscita la versione <%= @aggiornamento.versione %>. Chi gestisce il sito la trova su <%= link_to "GitHub", "#{Progetto.link["github"].url}/releases", rel: "noopener noreferrer", target: "_blank" %>.</p>
+      <% if @aggiornamento.note.any? %><ul><% @aggiornamento.note.each do |nota| %><li><%= nota %></li><% end %></ul><% end %>
+    </div>
+  <% when :attuale %>
+    <p class="avviso bene" role="status">È la versione più recente.</p>
+  <% when :errore %>
+    <p class="avviso male" role="alert">Controllo non riuscito. <%= @aggiornamento.messaggio %></p>
+  <% end %>
+  <%= pulsante "Cerca aggiornamento", stato_path, metodo: :post %>
+</section>
+<section>
+  <h2>Report per le segnalazioni</h2>
+  <p>Contiene solo stati e conteggi: niente nomi, indirizzi, codici o chiavi.</p>
+  <textarea id="report" rows="8" readonly aria-label="Report"><%= @report %></textarea>
+  <p><button type="button" class="bottone leggero" data-copia="#report" hidden>Copia il report</button></p>
+</section>

@@ -1,0 +1,22 @@
+<%= form_with model: [ @condominio, event ], class: "modulo" do |f| %>
+  <%= render "shared/errori", oggetto: event %>
+  <%= f.label :categoria, "Tipo" %>
+  <%= f.select :categoria, Event::CATEGORIE.map { |tipo| [ tipo.capitalize, tipo ] } %>
+  <%= f.label :titolo, "Titolo" %>
+  <%= f.text_field :titolo, required: true, maxlength: 80 %>
+  <%= f.label :start_time, "Quando" %>
+  <%= f.datetime_field :start_time, required: true, include_seconds: false, min: "2000-01-01T00:00", max: "2099-12-31T23:59" %>
+  <p class="aiuto">
+    <% if Calendario.disponibile?(event.persisted? ? event : Event.new(user: current_user)) %>
+      Finisce su Google Calendar e i condomini ricevono l'invito.
+    <% elsif Posta.pronta? %>
+      I condomini ricevono un'email con l'evento da aggiungere al loro calendario.
+    <% else %>
+      L'invio di email è spento: l'evento si vede solo qui.
+    <% end %>
+  </p>
+  <p class="azioni">
+    <%= f.submit event.persisted? ? "Salva le modifiche" : "Segna l'evento", class: "bottone" %>
+    <%= link_to "Annulla", event.persisted? ? condominio_event_path(@condominio, event) : condominio_events_path(@condominio), class: "bottone leggero" %>
+  </p>
+<% end %>

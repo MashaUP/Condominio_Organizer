@@ -1,0 +1,89 @@
+# Le frasi generali (errori, date, numeri) arrivano da rails-i18n. Qui ci sono i nomi dei campi e i messaggi di Devise.
+it:
+  activerecord:
+    models:
+      user: Utente
+      condominio: Condominio
+    attributes:
+      user:
+        uname: Nome
+        email: Email
+        avatar: La foto
+        password: Password
+        password_confirmation: Conferma della password
+        current_password: Password attuale
+        reset_password_token: Il link
+      condominio:
+        nome: Nome
+        comune: Città
+        indirizzo: Indirizzo
+        avatar: La foto
+      post:
+        title: Titolo
+        body: Testo
+      comment:
+        body: Commento
+      event:
+        titolo: Titolo
+        categoria: Tipo
+        start_time: Data
+      request:
+        user_id: Utente
+      condomino:
+        user_id: Utente
+  activemodel:
+    attributes:
+      contact:
+        name: Nome
+        email: Email
+        message: Messaggio
+      comunicazione:
+        testo: Messaggio
+        destinatari: Destinatari
+  time:
+    formats:
+      breve: "%-d %b %Y, %H:%M"
+      giorno: "%-d %B %Y"
+      esteso: "%A %-d %B %Y, ore %H:%M"
+  devise:
+    failure:
+      already_authenticated: Hai già fatto l'accesso.
+      inactive: L'account non è attivo.
+      invalid: Email o password sbagliate.
+      not_found_in_database: Email o password sbagliate.
+      timeout: È passato troppo tempo, accedi di nuovo per continuare.
+      unauthenticated: Accedi o iscriviti per continuare.
+    mailer:
+      reset_password_instructions:
+        subject: Cambia la tua password
+    omniauth_callbacks:
+      failure: "Accesso con %{kind} non riuscito."
+      success: "Accesso con %{kind} riuscito."
+    passwords:
+      no_token: Per cambiare la password apri il link ricevuto per email.
+      send_instructions: Se l'indirizzo è iscritto, tra qualche minuto arriva un'email con il link.
+      send_paranoid_instructions: Se l'indirizzo è iscritto, tra qualche minuto arriva un'email con il link.
+      updated: Password cambiata. Sei dentro.
+      updated_not_active: Password cambiata.
+    registrations:
+      destroyed: Il tuo account è stato eliminato.
+      signed_up: Iscrizione completata. Ora entra nel tuo condominio.
+      signed_up_but_inactive: Iscrizione completata, ma l'account non è ancora attivo.
+      signed_up_but_locked: Iscrizione completata, ma l'account è bloccato.
+      update_needs_confirmation: Controlla la posta per confermare il nuovo indirizzo.
+      updated: Modifiche salvate.
+      updated_but_not_signed_in: Password cambiata, accedi di nuovo.
+    sessions:
+      signed_in: Bentornato.
+      signed_out: Sei uscito.
+      already_signed_out: Sei già uscito.
+  errors:
+    messages:
+      already_confirmed: è già confermato
+      confirmation_period_expired: va confermato entro %{period}
+      expired: non vale più, chiedine uno nuovo
+      not_found: non esiste
+      not_locked: non è bloccato
+      not_saved:
+        one: "C'è un errore:"
+        other: "Ci sono %{count} errori:"

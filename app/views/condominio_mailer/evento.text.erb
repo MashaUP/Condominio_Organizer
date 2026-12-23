@@ -1,0 +1,7 @@
+<%= @evento.oggetto %>
+
+Quando: <%= l @evento.start_time, format: :esteso %>
+Dove: <%= @evento.luogo %>
+
+Apri l'allegato per metterlo nel tuo calendario. I dettagli sono qui:
+<%= condominio_event_url(@evento.condominio, @evento) %>

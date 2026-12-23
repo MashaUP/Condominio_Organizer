@@ -1,0 +1,42 @@
+<% titolo "Richieste" %>
+<h1>Richieste di accesso</h1>
+<section>
+  <h2>Da accettare</h2>
+  <% if @ricevute.any? %>
+    <ul class="elenco">
+      <% @ricevute.each do |richiesta| %>
+        <li>
+          <%= foto(richiesta.user) %>
+          <div>
+            <span class="nome"><%= richiesta.user.uname %></span>
+            <p class="sotto">vuole entrare in <%= link_to richiesta.condominio.nome, condominio_path(richiesta.condominio) %>, <%= l richiesta.created_at, format: :breve %></p>
+          </div>
+          <div class="lato">
+            <%= pulsante "Accetta", accetta_request_path(richiesta), classe: "pieno" %>
+            <%= pulsante "Rifiuta", request_path(richiesta), metodo: :delete, conferma: "Rifiutare la richiesta di #{richiesta.user.uname}?" %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="vuoto">Nessuno sta aspettando.</p>
+  <% end %>
+</section>
+<section>
+  <h2>Mandate da te</h2>
+  <% if @inviate.any? %>
+    <ul class="elenco">
+      <% @inviate.each do |richiesta| %>
+        <li>
+          <div>
+            <span class="nome"><%= richiesta.condominio.nome %></span>
+            <p class="sotto">Mandata il <%= l richiesta.created_at, format: :breve %>. Un amministratore deve ancora rispondere.</p>
+          </div>
+          <div class="lato"><%= pulsante "Annulla", request_path(richiesta), metodo: :delete %></div>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="vuoto">Nessuna. Per chiedere di entrare, <%= link_to "cerca il tuo condominio", enter_path %>.</p>
+  <% end %>
+</section>

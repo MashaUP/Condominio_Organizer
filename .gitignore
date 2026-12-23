@@ -1,0 +1,22 @@
+# Segreti: mai nel repository
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+config/credentials*
+
+# Dati, file caricati, registri
+/storage/
+/log/
+/tmp/
+*.sqlite3*
+
+# Dipendenze e pagine preparate
+/.bundle/
+/vendor/
+/public/assets/
+
+.DS_Store
+.vscode/
+.idea/

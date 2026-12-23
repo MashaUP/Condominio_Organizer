@@ -1,0 +1,56 @@
+<% titolo "Trova il tuo condominio" %>
+<h1>Trova il tuo condominio</h1>
+<section>
+  <h2>Con il codice d'invito</h2>
+  <%= form_with url: enter_path, class: "cerca" do |f| %>
+    <%= f.label :codice, "Codice" %>
+    <%= f.text_field :codice, value: params[:codice], required: true, maxlength: 20, autocomplete: "off", autocapitalize: "none", spellcheck: false %>
+    <%= f.submit "Entra", class: "bottone" %>
+  <% end %>
+</section>
+<section>
+  <h2>Cercandolo</h2>
+  <%= form_with url: enter_path, method: :get, class: "cerca", id: "cerca", role: "search" do |f| %>
+    <%= f.label :comune, "Città" %>
+    <%= f.search_field :comune, value: params[:comune], required: true, maxlength: 60 %>
+    <%= f.submit "Cerca", name: nil, class: "bottone" %>
+  <% end %>
+  <%= form_with url: enter_path, method: :get, class: "cerca", id: "vicino", hidden: true do |f| %>
+    <%= f.hidden_field :latitudine %>
+    <%= f.hidden_field :longitudine %>
+    <%= f.label :distanza, "Oppure entro" %>
+    <%= f.select :distanza, EnterController::DISTANZE.map { |km| [ "#{km} km", km ] }, selected: @distanza %>
+    <%= f.submit "Usa la mia posizione", name: nil, class: "bottone leggero" %>
+    <span id="posizione" role="status"></span>
+  <% end %>
+  <% if @condominios&.any? %>
+    <% if @condominios.size == EnterController::QUANTI %><p class="aiuto">Sono i primi <%= EnterController::QUANTI %>. Se il tuo non c'è, chiedi il codice d'invito.</p><% end %>
+    <ul class="elenco">
+      <% @condominios.each do |condominio| %>
+        <li>
+          <div>
+            <span class="nome"><%= condominio.nome %></span>
+            <p class="sotto"><%= condominio.indirizzo %>, <%= condominio.comune %><%= ", a #{number_with_precision @km[condominio.id], precision: 1} km" if @km %></p>
+          </div>
+          <div class="lato">
+            <% if @gia_iscritto.include?(condominio.id) %>
+              <%= link_to "Sei già iscritto", condominio_path(condominio) %>
+            <% elsif @gia_richiesto.include?(condominio.id) %>
+              Richiesta in attesa
+            <% else %>
+              <%= pulsante "Chiedi di entrare", requests_path, metodo: :post, condominio_id: condominio.id %>
+            <% end %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+    <% if @km %><p class="aiuto">Distanze in linea d'aria, con le posizioni di <%= link_to "OpenStreetMap", "https://www.openstreetmap.org/copyright", rel: "noopener noreferrer", target: "_blank" %>.</p><% end %>
+  <% elsif @condominios %>
+    <p class="vuoto">Nessun condominio trovato<%= " entro #{@distanza} km" if @km %>. <%= @km ? "Prova una distanza maggiore o cerca per città" : "Controlla la città" %>, oppure crealo tu.</p>
+  <% end %>
+</section>
+<section>
+  <h2>Creandolo</h2>
+  <p>Se il tuo palazzo non c'è ancora, aprilo tu: ne diventi l'amministratore.</p>
+  <p><%= link_to "Crea un condominio", new_condominio_path, class: "bottone leggero" %></p>
+</section>

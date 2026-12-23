@@ -1,0 +1,38 @@
+<% titolo "Pannello" %>
+<h1>Pannello dello staff</h1>
+<dl class="numeri">
+  <% @numeri.each do |nome, numero| %><div><dt><%= nome %></dt><dd><%= number_with_delimiter numero %></dd></div><% end %>
+</dl>
+<p class="azioni"><%= link_to "Scrivi agli amministratori", new_admin_comunicazione_path, class: "bottone leggero" if Posta.pronta?(current_user) %></p>
+<section>
+  <h2>Utenti</h2>
+  <%= form_with url: admin_path, method: :get, class: "cerca", role: "search" do |f| %>
+    <%= f.label :nome, "Nome o email" %>
+    <%= f.search_field :nome, value: params[:nome] %>
+    <%= f.submit "Cerca", name: nil, class: "bottone" %>
+  <% end %>
+  <% if @utenti.size == AdminController::QUANTI %><p class="aiuto">Sono i primi <%= AdminController::QUANTI %>: per gli altri cerca il nome.</p><% end %>
+  <% if @utenti.any? %>
+    <ul class="elenco">
+      <% @utenti.each do |utente| %>
+        <li>
+          <%= foto(utente) %>
+          <div>
+            <span class="nome"><%= utente.uname %></span>
+            <p class="sotto"><%= utente.email %></p>
+          </div>
+          <div class="lato">
+            <% if utente.is_admin? %>
+              Staff
+            <% else %>
+              <%= pulsante "Nomina nello staff", eleva_admin_utente_path(utente), conferma: "#{utente.uname} potrà moderare tutto il sito. Continuare?" %>
+              <%= pulsante "Elimina", admin_utente_path(utente), metodo: :delete, classe: "pericolo", conferma: "Eliminare l'account di #{utente.uname}, con i suoi avvisi e commenti?" %>
+            <% end %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="vuoto">Nessun utente trovato.</p>
+  <% end %>
+</section>

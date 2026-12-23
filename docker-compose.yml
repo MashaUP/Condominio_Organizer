@@ -1,0 +1,23 @@
+# Avvio: docker compose up --build -d      Fine: docker compose down      Anche i dati: docker compose down -v
+name: condominio-organizer
+
+services:
+  sito:
+    build: .
+    env_file: .env
+    environment:
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?manca nel file .env - si crea con openssl rand -hex 64}
+    restart: unless-stopped
+    # Solo da questo computer. Per metterlo in rete leggi SECURITY.md.
+    ports: ["127.0.0.1:3000:3000"]
+    # Database e file caricati.
+    volumes: ["dati:/rails/storage"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:3000/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+volumes:
+  dati:

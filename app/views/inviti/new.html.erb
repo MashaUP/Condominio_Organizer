@@ -1,0 +1,9 @@
+<% titolo "Invita" %>
+<p class="indietro"><%= link_to @condominio.nome, condominio_path(@condominio) %></p>
+<h1>Invita per email</h1>
+<p>Chi riceve l'email trova il codice <strong><%= @condominio.flat_code %></strong> e un link per entrare.</p>
+<%= form_with url: condominio_invito_path(@condominio), class: "modulo" do |f| %>
+  <%= f.label :email, "Indirizzo email" %>
+  <%= f.email_field :email, value: @email, required: true, maxlength: 254 %>
+  <%= f.submit "Manda l'invito", class: "bottone" %>
+<% end %>

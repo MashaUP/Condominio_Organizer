@@ -1,0 +1,21 @@
+<% titolo "I miei condomini" %>
+<h1>I miei condomini</h1>
+<% if @condominos.any? %>
+  <ul class="elenco">
+    <% @condominos.each do |condomino| %>
+      <li>
+        <div>
+          <%= link_to condomino.condominio.nome, condominio_path(condomino.condominio), class: "nome" %>
+          <p class="sotto"><%= condomino.condominio.indirizzo %>, <%= condomino.condominio.comune %></p>
+        </div>
+        <p class="lato"><%= condomino.is_condo_admin? ? "Amministratore" : "Condomino" %><br><%= conta(@iscritti[condomino.condominio_id].to_i, "iscritto", "iscritti") %></p>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p>Non fai ancora parte di un condominio. Se hai un codice d'invito usalo per entrare, altrimenti cerca il tuo palazzo o crealo.</p>
+<% end %>
+<p class="azioni">
+  <%= link_to "Entra in un condominio", enter_path, class: "bottone" %>
+  <%= link_to "Crea un condominio", new_condominio_path, class: "bottone leggero" %>
+</p>

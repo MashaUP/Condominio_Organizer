@@ -1,0 +1,8 @@
+<% titolo "Modifica il condominio" %>
+<h1>Modifica <%= @condominio.nome_was %></h1>
+<%= render "form", condominio: @condominio %>
+<section class="zona-rossa">
+  <h2>Elimina il condominio</h2>
+  <p>Spariscono bacheca, eventi e iscrizioni di tutti. Non si può annullare. La cartella Drive finisce nel cestino di chi l'ha creata.</p>
+  <%= pulsante "Elimina il condominio", condominio_path(@condominio), metodo: :delete, classe: "pericolo", conferma: "Eliminare #{@condominio.nome_was} con tutto quello che contiene?" %>
+</section>

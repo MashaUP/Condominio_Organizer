@@ -1,0 +1,12 @@
+<% titolo "Accedi" %>
+<h1>Accedi</h1>
+<%= form_for resource, as: resource_name, url: session_path(resource_name), html: { class: "modulo" } do |f| %>
+  <%= f.label :email, "Email" %>
+  <%= f.email_field :email, autofocus: true, autocomplete: "username", required: true %>
+  <%= f.label :password, "Password" %>
+  <%= f.password_field :password, autocomplete: "current-password", required: true %>
+  <label class="spunta"><%= f.check_box :remember_me %> Resta collegato su questo dispositivo</label>
+  <%= f.submit "Accedi", class: "bottone" %>
+<% end %>
+<%= render "shared/google", testo: "Accedi con Google" %>
+<p>Non hai un account? <%= link_to "Iscriviti", new_user_registration_path %>.<% if Posta.pronta? %> <%= link_to "Password dimenticata?", new_user_password_path %><% end %></p>

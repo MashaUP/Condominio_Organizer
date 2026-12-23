@@ -1,0 +1,4 @@
+<% titolo "Modifica l'evento" %>
+<p class="indietro"><%= link_to @condominio.nome, condominio_path(@condominio) %></p>
+<h1>Modifica l'evento</h1>
+<%= render "form", event: @event %>

@@ -1,0 +1,3 @@
+# Le pagine utili sono dietro l'accesso: non c'è niente da indicizzare.
+User-agent: *
+Disallow: /

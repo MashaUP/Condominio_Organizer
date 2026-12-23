@@ -1,0 +1,8 @@
+<%= @mittente.uname %> ti invita a entrare in <%= @condominio.nome %> (<%= @condominio.indirizzo %>, <%= @condominio.comune %>).
+
+Lì trovi la bacheca, le assemblee, le scadenze e i documenti.
+
+Il codice per entrare è: <%= @condominio.flat_code %>
+
+Apri questo indirizzo, crea un account e il codice sarà già scritto:
+<%= enter_url(codice: @condominio.flat_code) %>

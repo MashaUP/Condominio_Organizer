@@ -1,0 +1,11 @@
+<ul class="elenco">
+  <% eventi.each do |evento| %>
+    <li id="evento-<%= evento.id %>">
+      <div>
+        <%= link_to evento.titolo, condominio_event_path(@condominio, evento), class: "nome" %>
+        <p class="sotto"><%= l evento.start_time, format: :esteso %></p>
+      </div>
+      <p class="lato"><%= evento.categoria.capitalize %></p>
+    </li>
+  <% end %>
+</ul>

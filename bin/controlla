@@ -1,0 +1,83 @@
+#!/usr/bin/env ruby
+# Controlli sul repository: versioni, documenti, link, segreti e sintassi. Elenca tutto quello che non va, poi si ferma.
+# Non usa librerie: ruby bin/controlla
+require "json"
+require "uri"
+
+Dir.chdir(File.expand_path("..", __dir__))
+PROBLEMI = []
+def pretendi(condizione, messaggio) = (PROBLEMI << messaggio unless condizione)
+
+# I file che finiscono su GitHub. Senza git si guarda la cartella, tolto quello che .gitignore esclude.
+def elenca
+  return `git ls-files -co --exclude-standard`.split("\n").select { |f| File.file?(f) } if File.directory?(".git")
+  fuori = %r{\A(\.env|\.bundle|vendor|storage|log|tmp|public/assets)(/|\z)}
+  Dir.glob("**/*", File::FNM_DOTMATCH).select { |f| File.file?(f) && !f.match?(fuori) }
+end
+
+FILE = elenca
+TESTI = FILE.reject { |f| f.match?(/\.(png|jpg)\z/) }.to_h { |f| [ f, File.read(f, encoding: "UTF-8") ] }
+
+def json(nome)
+  JSON.parse(TESTI.fetch(nome))
+rescue KeyError, JSON::ParserError
+  PROBLEMI << "#{nome}: manca o non è JSON valido"
+  {}
+end
+
+# Versioni: la fonte è version.json.
+versione, data, note = json("version.json").values_at("version", "date", "notes")
+pretendi versione.to_s.match?(/\A\d+\.\d+\.\d+\z/), "version.json: la versione non è x.y.z"
+pretendi data.to_s.match?(/\A\d{4}-\d{2}-\d{2}\z/), "version.json: data non valida"
+pretendi note.is_a?(Array) && note.size <= 12 && note.all? { |n| n.length <= 300 }, "version.json: notes è un elenco di al massimo 12 voci da 300 caratteri"
+pretendi TESTI["CHANGELOG.md"].to_s.include?("## #{versione} "), "CHANGELOG.md: manca la sezione #{versione}"
+
+ruby = TESTI[".ruby-version"].to_s.strip
+pretendi TESTI["Dockerfile"].to_s.include?("ARG RUBY_VERSION=#{ruby}\n"), "Dockerfile: la versione di Ruby non è quella di .ruby-version (#{ruby})"
+pretendi TESTI["Gemfile.lock"].to_s.include?("ruby #{ruby}\n"), "Gemfile.lock: la versione di Ruby non è quella di .ruby-version (#{ruby})"
+
+ospiti = { "github" => "github.com", "discord" => "discord.gg", "kofi" => "ko-fi.com" }
+(json("links.json")["links"] || {}).each do |chiave, voce|
+  pretendi ospiti.key?(chiave), "links.json: «#{chiave}» non è previsto"
+  pretendi voce["url"].to_s.start_with?("https://#{ospiti[chiave]}/"), "links.json: indirizzo non valido per «#{chiave}»"
+end
+
+# Documenti: presenti, corti, senza collegamenti rotti a file del repository.
+%w[README.md CHANGELOG.md SECURITY.md .env.example docs/ARCHITECTURE.md docs/TEST_PLAN.md docs/RELEASE.md].each { |nome| pretendi TESTI[nome], "manca #{nome}" }
+pretendi TESTI["README.md"].to_s.lines.size <= 200, "README.md: più di 200 righe"
+TESTI.select { |nome, _| nome.end_with?(".md") }.each do |nome, testo|
+  testo.scan(%r{\]\((?!https?:|#|mailto:|\.\./\.\./)([^)#\s]+)}) { |(dove)| pretendi File.exist?(File.join(File.dirname(nome), dove)), "#{nome}: collegamento rotto a #{dove}" }
+end
+
+# Segreti e dati personali: né per nome di file, né per contenuto.
+VIETATI = %r{(\A|/)(\.env(\.(?!example\z).*)?|.*\.(key|pem|p12|pfx|enc|sqlite3)|client_secret.*\.json|id_rsa.*)\z}
+FILE.each { |f| pretendi !f.match?(VIETATI), "#{f}: questo file non deve stare nel repository" }
+SPIE = {
+  "una chiave privata" => /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
+  "una chiave di Google" => /GOCSPX-[\w-]{20,}|AIza[\w-]{30,}|\d{9,}-[a-z0-9]{20,}\.apps\.googleusercontent\.com/,
+  "un webhook di Discord" => %r{discord(?:app)?\.com/api/webhooks/\d+/[\w-]+},
+  "un token di GitHub" => /\bgh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,}/,
+  "un indirizzo email" => /\b[\w.+-]+@(?!example\.)[\w-]+\.(?:com|it|org|net|eu|io)\b/i
+}.freeze
+TESTI.each do |nome, testo|
+  # Nelle prove servono indirizzi finti di Gmail: il sito li tratta in modo diverso dagli altri.
+  testo = testo.gsub(/\b(?:anna|capo|nuovo|altra|[^\s"]*\})@gmail\.com/, "") if nome.start_with?("test/")
+  SPIE.each { |cosa, forma| pretendi !testo.match?(forma), "#{nome}: sembra esserci #{cosa}" }
+end
+TESTI[".env.example"].to_s.each_line { |riga| pretendi !riga.match?(/\A(SECRET_KEY_BASE|GOOGLE_API_\w+|EMAIL_DI_SERVIZIO|PASSWORD_\w+)=\S/), ".env.example: i valori segreti devono restare vuoti" }
+
+# Sintassi e avvisi di Ruby.
+module Avvisi
+  def warn(messaggio, **) = PROBLEMI << messaggio.strip
+end
+Warning.singleton_class.prepend(Avvisi)
+$VERBOSE = true
+TESTI.each do |nome, testo|
+  next unless nome.match?(/\.(rb|rake|ru)\z/) || nome.match?(/\A(Gemfile|Rakefile)\z/) || testo.start_with?("#!/usr/bin/env ruby")
+  RubyVM::InstructionSequence.compile(testo, nome, nome)
+rescue SyntaxError => errore
+  PROBLEMI << errore.message
+end
+
+abort "Da sistemare:\n- #{PROBLEMI.join("\n- ")}" if PROBLEMI.any?
+puts "Controlli superati: versione #{versione}, #{FILE.size} file, nessun segreto"

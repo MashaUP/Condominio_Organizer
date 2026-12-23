@@ -1,0 +1,56 @@
+<% titolo "Persone" %>
+<p class="indietro"><%= link_to @condominio.nome, condominio_path(@condominio) %></p>
+<h1>Persone</h1>
+<% if can? :update, @condominio %>
+  <p class="azioni">
+    <%= link_to "Invita per email", new_condominio_invito_path(@condominio), class: "bottone" if Posta.pronta?(current_user) %>
+    <%= link_to "Scrivi a tutti", new_condominio_comunicazione_path(@condominio), class: "bottone leggero" if can?(:scrivi, @condominio) && @condominos.size > 1 && Posta.pronta?(current_user) %>
+  </p>
+<% end %>
+<section>
+  <h2>Amministratori</h2>
+  <ul class="elenco">
+    <% @amministratori.each do |condomino| %>
+      <li>
+        <%= foto(condomino.user) %>
+        <span class="nome"><%= condomino.user.uname %><%= " (tu)" if condomino.user_id == current_user.id %></span>
+        <% if can? :cedi, condomino %>
+          <div class="lato">
+            <% if @amministratori.many? %>
+              <%= pulsante "Cedi il ruolo", cedi_condominio_condomino_path(@condominio, condomino), conferma: condomino.user_id == current_user.id ? "Non sarai più amministratore. Continuare?" : "Togliere il ruolo a #{condomino.user.uname}?" %>
+            <% elsif @altri.any? %>
+              <%= form_with url: cedi_condominio_condomino_path(@condominio, condomino), method: :patch, class: "in-riga", data: { conferma: "Cedere il ruolo di amministratore?" } do |f| %>
+                <%= f.label :erede_id, "Cedi il ruolo a" %>
+                <%= f.select :erede_id, @altri.map { |altro| [ altro.user.uname, altro.id ] }, { prompt: "Scegli" }, required: true %>
+                <%= f.submit "Cedi", class: "bottone leggero" %>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</section>
+<section>
+  <h2>Condomini</h2>
+  <% if @altri.any? %>
+    <ul class="elenco">
+      <% @altri.each do |condomino| %>
+        <li>
+          <%= foto(condomino.user) %>
+          <span class="nome"><%= condomino.user.uname %><%= " (tu)" if condomino.user_id == current_user.id %></span>
+          <div class="lato">
+            <%= pulsante "Rendi amministratore", eleva_condominio_condomino_path(@condominio, condomino), conferma: "#{condomino.user.uname} potrà fare tutto quello che fai tu. Continuare?" if can? :eleva, condomino %>
+            <% if condomino.user_id == current_user.id %>
+              <%= pulsante "Esci", condominio_condomino_path(@condominio, condomino), metodo: :delete, conferma: "Uscire da #{@condominio.nome}?" %>
+            <% elsif can? :destroy, condomino %>
+              <%= pulsante "Fai uscire", condominio_condomino_path(@condominio, condomino), metodo: :delete, classe: "pericolo", conferma: "Far uscire #{condomino.user.uname} dal condominio?" %>
+            <% end %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="vuoto">Per ora non c'è nessun altro. Il codice d'invito è nella pagina del condominio.</p>
+  <% end %>
+</section>

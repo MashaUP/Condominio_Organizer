@@ -1,0 +1,23 @@
+<% titolo "Condomini" %>
+<h1>Condomini del sito</h1>
+<%= form_with url: condominios_path, method: :get, class: "cerca", role: "search" do |f| %>
+  <%= f.label :nome, "Nome o città" %>
+  <%= f.search_field :nome, value: params[:nome] %>
+  <%= f.submit "Cerca", name: nil, class: "bottone" %>
+<% end %>
+<% if @condominios.size == CondominiosController::QUANTI %><p class="aiuto">Sono i primi <%= CondominiosController::QUANTI %>: per gli altri cerca il nome.</p><% end %>
+<% if @condominios.any? %>
+  <ul class="elenco">
+    <% @condominios.each do |condominio| %>
+      <li>
+        <div>
+          <%= link_to condominio.nome, condominio_path(condominio), class: "nome" %>
+          <p class="sotto"><%= condominio.indirizzo %>, <%= condominio.comune %></p>
+        </div>
+        <p class="lato"><%= conta(@iscritti[condominio.id].to_i, "iscritto", "iscritti") %></p>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p><%= params[:nome].present? ? "Nessun condominio trovato." : "Ancora nessun condominio." %></p>
+<% end %>

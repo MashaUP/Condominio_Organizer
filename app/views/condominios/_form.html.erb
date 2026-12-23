@@ -1,0 +1,19 @@
+<%= form_with model: condominio, class: "modulo" do |f| %>
+  <%= render "shared/errori", oggetto: condominio %>
+  <%= f.label :nome, "Nome del condominio" %>
+  <%= f.text_field :nome, required: true, maxlength: 60 %>
+  <%= f.label :comune, "Città" %>
+  <%= f.text_field :comune, required: true, maxlength: 60, autocomplete: "address-level2" %>
+  <%= f.label :indirizzo, "Indirizzo" %>
+  <%= f.text_field :indirizzo, required: true, maxlength: 120, placeholder: "Via Tiburtina 214", autocomplete: "street-address" %>
+  <%= f.label :avatar, "Foto del palazzo (facoltativa)" %>
+  <%= f.file_field :avatar, accept: ConImmagine::FORMATI.join(","), aria: { describedby: "a-foto" } %>
+  <p class="aiuto" id="a-foto">JPEG, PNG, GIF o WebP, al massimo 5 MB. Senza foto si vede la facciata con le finestre accese.</p>
+  <% if condominio.persisted? && condominio.avatar.attached? %>
+    <label class="spunta"><%= f.check_box :togli_foto %> Togli la foto di adesso</label>
+  <% end %>
+  <p class="azioni">
+    <%= f.submit condominio.persisted? ? "Salva le modifiche" : "Crea il condominio", class: "bottone" %>
+    <%= link_to "Annulla", condominio.persisted? ? condominio_path(condominio) : condominios_path, class: "bottone leggero" %>
+  </p>
+<% end %>

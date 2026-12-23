@@ -1,0 +1,19 @@
+<% titolo "Scrivi agli amministratori" %>
+<p class="indietro"><%= link_to "Pannello", admin_path %></p>
+<h1>Scrivi agli amministratori</h1>
+<% if @amministratori.any? %>
+  <%= form_with model: @comunicazione, url: admin_comunicazione_path, method: :post, class: "modulo largo" do |f| %>
+    <%= render "shared/errori", oggetto: @comunicazione %>
+    <%= f.label :testo, "Messaggio" %>
+    <%= f.text_area :testo, required: true, maxlength: 5000, rows: 7 %>
+    <fieldset>
+      <legend>Chi lo riceve</legend>
+      <% @amministratori.each do |utente| %>
+        <label class="spunta"><%= check_box_tag "comunicazione[destinatari][]", utente.id, @comunicazione.destinatari.include?(utente.id), id: "destinatario-#{utente.id}" %> <%= utente.uname %></label>
+      <% end %>
+    </fieldset>
+    <%= f.submit "Manda il messaggio", class: "bottone" %>
+  <% end %>
+<% else %>
+  <p class="vuoto">Non c'è ancora nessun amministratore di condominio.</p>
+<% end %>

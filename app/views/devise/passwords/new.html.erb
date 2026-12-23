@@ -1,0 +1,9 @@
+<% titolo "Password dimenticata" %>
+<h1>Password dimenticata</h1>
+<p>Scrivi l'indirizzo con cui ti sei iscritto: ti mandiamo un link per sceglierne una nuova.</p>
+<%= form_for resource, as: resource_name, url: password_path(resource_name), html: { method: :post, class: "modulo" } do |f| %>
+  <%= render "shared/errori", oggetto: resource %>
+  <%= f.label :email, "Email" %>
+  <%= f.email_field :email, autofocus: true, required: true, autocomplete: "username" %>
+  <%= f.submit "Manda il link", class: "bottone" %>
+<% end %>

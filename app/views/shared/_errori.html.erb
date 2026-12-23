@@ -1,0 +1,7 @@
+<% if oggetto.errors.any? %>
+  <div class="avviso male" role="alert">
+    <ul>
+      <% oggetto.errors.full_messages.each do |messaggio| %><li><%= messaggio %></li><% end %>
+    </ul>
+  </div>
+<% end %>
