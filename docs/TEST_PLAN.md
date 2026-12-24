@@ -7,7 +7,7 @@
 | `ruby bin/controlla` | Versioni, documenti, collegamenti, segreti, sintassi e avvisi di Ruby |
 | `ruby bin/brakeman --no-pager` | Difetti di sicurezza noti nel codice |
 | `ruby bin/rails test` | Regole sui dati, permessi dei cinque ruoli, pagine, email, Google |
-| `ruby bin/rails test:system` | I percorsi principali con clic veri in Chrome; nessuna pagina sborda da 320 a 1200 punti di larghezza |
+| `ruby bin/rails test:system` | I percorsi principali con clic veri in Chrome; nessuna pagina sborda da 280 a 1200 punti di larghezza |
 
 Se Chrome non viene trovato, il suo percorso si indica con `BROWSER_PATH`.
 

@@ -114,8 +114,8 @@ label, legend { font-weight: 600; padding: 0; }
 .modulo input:not([type="checkbox"], [type="submit"]), .modulo textarea, .modulo select { width: 100%; margin-bottom: 1rem; }
 .modulo textarea, #report { resize: vertical; }
 .modulo input + .aiuto { margin-top: -.7rem; }
-.modulo fieldset { border: 0; margin: 0 0 1rem; padding: 0; }
-.modulo .spunta { display: flex; gap: .55rem; align-items: baseline; font-weight: 400; margin-bottom: .45rem; }
+.modulo fieldset { min-width: 0; border: 0; margin: 0 0 1rem; padding: 0; }
+.modulo .spunta { display: flex; gap: .55rem; align-items: baseline; font-weight: 400; margin-bottom: .45rem; overflow-wrap: anywhere; }
 .modulo > .spunta { margin-bottom: 1rem; }
 .con-foto { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
 .con-foto input { margin: 0 !important; }

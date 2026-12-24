@@ -1,7 +1,8 @@
 {
-  "version": "2.0.0",
-  "date": "2026-12-23",
+  "version": "2.0.1",
+  "date": "2026-12-24",
   "notes": [
+    "Corretto: un nome molto lungo usciva dallo schermo dei telefoni piccoli.",
     "Rails 8.1 e Ruby 4 al posto di versioni non più aggiornate, senza Node.js né PostgreSQL",
     "Permessi rifatti: ognuno vede e cambia solo ciò che riguarda i suoi condomini",
     "Google è facoltativo; le cartelle Drive stanno nel Drive dell'amministratore",

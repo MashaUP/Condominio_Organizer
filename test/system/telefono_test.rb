@@ -14,8 +14,9 @@ class TelefonoTest < ApplicationSystemTestCase
     evento = casa.events.create!(user: capo, categoria: "assemblea", titolo: LUNGO, start_time: 1.day.from_now)
     staff = crea_utente("Staff", is_admin: true)
 
+    # 280 è più stretto di quasi tutti i telefoni: lascia margine ai caratteri larghi, diversi da un computer all'altro.
     @sbordano = []
-    [ 320, 375, 768, 1200 ].each do |larghezza|
+    [ 280, 320, 375, 768, 1200 ].each do |larghezza|
       Capybara.reset_sessions!
       page.current_window.resize_to(larghezza, 800)
       controlla root_path, new_user_session_path, new_user_registration_path, new_contact_path

@@ -1,5 +1,10 @@
 # Novità
 
+## 2.0.1 – 24 dicembre 2026
+
+### Corretto
+- **Nella pagina «Scrivi ai condomini» un nome molto lungo usciva dallo schermo dei telefoni piccoli.** I browser non lasciano restringere un gruppo di caselle sotto la sua parola più lunga. Ora il nome va a capo. Dipendeva dai caratteri installati: se n'è accorta la prova su GitHub.
+
 ## 2.0.0 – 23 dicembre 2026
 
 Riscrittura della versione consegnata all'esame. È una versione maggiore perché il database va ricreato e le chiavi di Google vanno rifatte. Restano l'idea, i ruoli e le funzioni.
